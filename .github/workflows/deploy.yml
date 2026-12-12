@@ -6,6 +6,8 @@ on:
       - main
 
 env:
+  GKE_CLUSTER: challenge-cluster
+  GKE_ZONE: us-central-a
 
 jobs:
   deploy:
@@ -16,7 +18,7 @@ jobs:
     - name: Authenticate with Google Cloud
       uses: google-github-actions/auth@v2
       with:
-        credentials_json: 
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
     - uses: "google-github-actions/setup-gcloud@v2"
       with:
         install_components: "gke-gcloud-auth-plugin"
@@ -24,4 +26,10 @@ jobs:
     - name: Deploy to GKE
       run: |
         gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE
+
+        kubectl apply -f k8s/app-config.yml
+        kubectl apply -f k8s/frontend-pvc.yml
+        kubectl apply -f k8s/frontend-service.yml
+        kubectl apply -f k8s/frontend-deployment-pvc.yml
+        
         kubectl cp index.html $(kubectl get pods -l app=frontend-td-app -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
