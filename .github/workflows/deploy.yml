@@ -7,7 +7,7 @@ on:
 
 env:
   GKE_CLUSTER: challenge-cluster
-  GKE_ZONE: us-central-a
+  GKE_ZONE: us-central1-a
 
 jobs:
   deploy:
@@ -31,5 +31,5 @@ jobs:
         kubectl apply -f k8s/frontend-pvc.yml
         kubectl apply -f k8s/frontend-service.yml
         kubectl apply -f k8s/frontend-deployment-pvc.yml
-        
+
         kubectl cp index.html $(kubectl get pods -l app=frontend-td-app -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
