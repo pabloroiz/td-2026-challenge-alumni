@@ -1,56 +1,54 @@
 # Kubernetes Challenge: Cloud Computing GKE
 
-Este repositorio contiene los retos prácticos de la asignatura **Tecnologías de Digitalización (Cloud Computing)** para la evaluación de conocimientos sobre Kubernetes y Google Kubernetes Engine (GKE).
+Práctica de la asignatura Tecnologías de Digitalización sobre Kubernetes y Google Cloud.
 
-## Instrucciones Generales
+## Creación del clúster
 
-* **Modalidad:** La práctica se realizará por equipos.
-* **Entrega:** Se debe entregar este repositorio con los archivos `.yml` utilizados, acompañados de capturas de pantalla de la creación/modificación de recursos realizada mediante la consola web de Google Cloud.
-* **Envío:** Enviar el enlace del repo o la documentación por email a: `jvherrera@comillas.edu`.
-* **Evaluación:** La validación de los retos será realizada "en vivo" por el profesor.
+Hemos creado un clúster GKE llamado `challenge-cluster` utilizando OpenTofu en la zona `us-central1-a`.
 
-## Requisitos Previos
+## Challenge 1: Deployment
 
-1.  Creación de un clúster de **GKE** (Google Kubernetes Engine).
-2.  Utilizar como base el **fork** del repositorio usado en las prácticas anteriores de la asignatura.
+Hemos creado el Deployment `frontend-td-app` con cuatro réplicas de nginx y comprobado que los cuatro Pods estaban funcionando.
 
----
+## Challenge 2: Service
 
-## Retos (Challenges)
+Hemos creado el Service `frontend-app-td-service` de tipo LoadBalancer en el puerto 80. Hemos comprobado que se podía acceder a nginx desde la IP pública.
 
-### Challenge 1: Ni una, ni dos, ni tres, sino CUATRO
-**Objetivo:** Desplegar la infraestructura básica de la aplicación.
-* **Tarea:** Desplegar **4 réplicas** de un servidor `nginx`.
-* **Nombre del recurso:** El Deployment debe llamarse `frontend-td-app`.
+## Challenge 3: ConfigMap
 
-### Challenge 2: Hola Mundo
-**Objetivo:** Exponer la aplicación al mundo exterior usando la infraestructura de red de Google Cloud (Layer 4).
-* **Tarea:** Crear un Service para el despliegue anterior.
-* **Configuración:** Exponerlo en el **puerto 80**.
-* **Nombre del servicio:** `frontend-app-td-service`.
+Hemos creado el ConfigMap `app-td-config` con la variable `PROFESOR: Juanvi` y la hemos añadido al Deployment. Hemos comprobado su valor dentro del Pod.
 
-### Challenge 3: Configurando que es gerundio
-**Objetivo:** Implementar la separación de configuración y código mediante variables de entorno.
-* **Tarea 1:** Crear un `ConfigMap` llamado `app-td-config` que contenga la clave `PROFESOR: "Juanvi"`.
-* **Tarea 2:** Modificar el Deployment del *Challenge 1* para inyectar este valor como una variable de entorno dentro del Pod.
+## Challenge 4: PVC y volúmenes
 
-### Challenge 4: Para toda la vida… (PVC & Volumes)
-**Objetivo:** Garantizar la persistencia de datos ante fallos o reinicios de los Pods.
-* **IMPORTANTE:** Reducir el número de réplicas del deployment a **1** antes de comenzar este reto.
-* **Requisitos:**
-    1.  Crear un `PersistentVolumeClaim` (PVC) llamado `frontend-td-app-pvc` con capacidad de **1Gi** y modo de acceso `ReadWriteOnce`.
-    2.  Montar este volumen en el Deployment en la ruta: `/usr/share/nginx/html`.
-* **Prueba de validación:** Crear un archivo `index.html` dentro del pod, borrar el pod manualmente y verificar que al levantarse el nuevo pod, el archivo sigue disponible.
+Hemos reducido el Deployment a una réplica y creado un PVC de 1Gi con acceso ReadWriteOnce.
 
-### Challenge 5: Houston, tenemos un problema
-**Objetivo:** Diagnóstico y resolución de fallos (Troubleshooting).
-* **Escenario:** Se facilitará un recurso denominado `nginx-pocho`.
-* **Tarea:** Identificar y solucionar los errores que impiden que el pod arranque correctamente.
+Hemos montado el volumen en `/usr/share/nginx/html`, copiado el archivo `index.html` y comprobado que el Deployment crea un nuevo Pod al eliminar el anterior.
 
----
+## Challenge 5: Troubleshooting
 
-## Estructura de entrega sugerida
-Se recomienda organizar los archivos de la siguiente manera:
-- `/k8s`: Carpeta con todos los ficheros `.yaml`.
-- `/screenshots`: Capturas de pantalla de la consola de GCP.
-- `README.md`: Este archivo con las conclusiones o notas de los equipos.
+Hemos identificado y corregido los siguientes errores del Pod `nginx-pocho`:
+
+- Nombre incorrecto del volumen.
+- Unidades incorrectas de CPU.
+- Memoria solicitada superior al límite.
+- Referencia incorrecta al PVC.
+- Imagen de nginx incorrecta.
+
+Finalmente, hemos conseguido que el Pod esté en estado Running.
+
+## Challenge 6: GitHub Actions
+
+Hemos configurado un workflow que se ejecuta automáticamente al hacer push a la rama main.
+
+El workflow se conecta a GKE, aplica los YAML necesarios y copia el archivo index.html. Hemos comprobado su funcionamiento modificando el HTML y viendo los cambios en la página web.
+
+## Estructura del repositorio
+
+- `k8s/`: archivos YAML utilizados.
+- `screenshots/`: capturas de los retos.
+- `.github/workflows/`: workflow de despliegue automático.
+- `index.html`: página web desplegada.
+
+## Conclusión
+
+Con esta práctica hemos trabajado el despliegue de aplicaciones, la configuración, el almacenamiento persistente, la resolución de errores y la automatización de despliegues en Kubernetes.
